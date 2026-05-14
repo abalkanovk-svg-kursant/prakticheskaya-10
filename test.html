@@ -1,0 +1,88 @@
+```html id="z4m8qp"
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Socket Chat Demo</title>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+
+<body>
+
+    <h2>Проверка мессенджера</h2>
+
+    <input id="myId" placeholder="Введите свой ID">
+    <button onclick="joinRoom()">
+        Подключиться
+    </button>
+
+    <br><br>
+
+    <input id="friendId" placeholder="ID собеседника">
+    <input id="messageInput" placeholder="Введите сообщение">
+
+    <button onclick="sendMessage()">
+        Отправить сообщение
+    </button>
+
+    <div id="chat"
+        style="
+            margin-top:20px;
+            padding-top:10px;
+            border-top:1px solid gray;
+        ">
+    </div>
+
+    <script>
+
+        let clientSocket;
+
+        function joinRoom() {
+
+            clientSocket = io('http://localhost:5000');
+
+            const currentUserId =
+                document.getElementById('myId').value;
+
+            clientSocket.emit('join', currentUserId);
+
+            clientSocket.on('new_message', (message) => {
+
+                document.getElementById('chat').innerHTML += `
+                    <div>
+                        <strong>${message.sender}:</strong>
+                        ${message.text}
+                    </div>
+                `;
+            });
+
+            alert('Вы вошли в комнату: ' + currentUserId);
+        }
+
+        function sendMessage() {
+
+            const messageData = {
+                senderId:
+                    document.getElementById('myId').value,
+
+                receiverId:
+                    document.getElementById('friendId').value,
+
+                text:
+                    document.getElementById('messageInput').value
+            };
+
+            clientSocket.emit(
+                'send_message',
+                messageData
+            );
+        }
+
+    </script>
+
+</body>
+
+</html>
+```
